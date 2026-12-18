@@ -47,21 +47,50 @@ EOF
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --lang) [ $# -ge 2 ] || usage; LANG_OPT=$2; shift 2 ;;
-    --agent) [ $# -ge 2 ] || usage; AGENT=$2; shift 2 ;;
-    --version) [ $# -ge 2 ] || usage; VERSION=$2; shift 2 ;;
-    --dir) [ $# -ge 2 ] || usage; TARGET_DIR=$2; shift 2 ;;
-    --project) PROJECT=1; shift ;;
-    --source) [ $# -ge 2 ] || usage; SOURCE_DIR=$2; shift 2 ;;
-    -h|--help) usage ;;
-    *) echo "error: unknown option: $1" >&2; usage ;;
+  --lang)
+    [ $# -ge 2 ] || usage
+    LANG_OPT=$2
+    shift 2
+    ;;
+  --agent)
+    [ $# -ge 2 ] || usage
+    AGENT=$2
+    shift 2
+    ;;
+  --version)
+    [ $# -ge 2 ] || usage
+    VERSION=$2
+    shift 2
+    ;;
+  --dir)
+    [ $# -ge 2 ] || usage
+    TARGET_DIR=$2
+    shift 2
+    ;;
+  --project)
+    PROJECT=1
+    shift
+    ;;
+  --source)
+    [ $# -ge 2 ] || usage
+    SOURCE_DIR=$2
+    shift 2
+    ;;
+  -h | --help) usage ;;
+  *)
+    echo "error: unknown option: $1" >&2
+    usage
+    ;;
   esac
 done
 
 case "$LANG_OPT" in
-  en) PACKAGE="trellium" ;;
-  zh) PACKAGE="trellium-zh" ;;
-  *) echo "error: --lang must be en or zh" >&2; exit 1 ;;
+en) PACKAGE="trellium" ;;
+zh) PACKAGE="trellium-zh" ;;
+*)
+  echo "error: --lang must be en or zh" >&2
+  exit 1
+  ;;
 esac
 
 # Removed (TASK-0024): latest-release resolution is not supported. Network
@@ -130,21 +159,21 @@ elif [ -n "$TARGET_DIR" ]; then
 else
   RESOLVED="${AGENT:-$(detect_agent)}"
   case "$RESOLVED" in
-    codex) install_to "$(codex_skills_dir)" ;;
-    claude) install_to "$(claude_skills_dir)" ;;
-    all)
-      install_to "$(codex_skills_dir)"
-      install_to "$(claude_skills_dir)"
-      ;;
-    *)
-      cat >&2 <<EOF
+  codex) install_to "$(codex_skills_dir)" ;;
+  claude) install_to "$(claude_skills_dir)" ;;
+  all)
+    install_to "$(codex_skills_dir)"
+    install_to "$(claude_skills_dir)"
+    ;;
+  *)
+    cat >&2 <<EOF
 error: could not detect an agent skills directory.
 Pass --agent codex|claude|all, or --dir <path>, or --project.
   codex : \$(codex_skills_dir)
   claude: \$HOME/.claude/skills
 EOF
-      exit 1
-      ;;
+    exit 1
+    ;;
   esac
 fi
 
